@@ -1,0 +1,42 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: zocom
+# "service" is the name of this project. This will also be added to your AWS resource names.
+service: js24-serverless
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-north-1
+  iam:
+    role: arn:aws:iam::4971805543527:role/js24-lecture-role
+  httpApi:
+    authorizers:
+      todosAuthorizer:
+        type: request
+        functionName: authorizer
+        payloadVersion: "2.0"
+        enableSimpleResponses: true
+        identitySource:
+          - $request.header.x-api-key
+
+functions:
+  authorizer:
+    handler: functions/authorizer/index.handler
+
+  getTodos: # Namnet på lambda-funktionen
+    handler: functions/getTodos/index.handler
+    events: # Hur funktionen triggas
+      - httpApi:
+          path: /todos
+          method: get
+          authorizer:
+            name: todosAuthorizer # Denna endpoint skyddas en API-nyckel
+
+  postTodos: # Namnet på lambda-funktionen
+    handler: functions/postTodos/index.handler
+    events: # Hur funktionen triggas
+      - httpApi:
+          path: /todos
+          method: post
+          authorizer:
+            name: todosAuthorizer # Denna endpoint skyddas en API-nyckel
